@@ -7,6 +7,7 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
+    # deprecated, use the pw-jack wrapper from pipewire.jack where necessary
+    # jack.enable = true;
   };
 }

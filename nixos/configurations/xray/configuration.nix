@@ -67,12 +67,38 @@ in
     ];
   };
 
+  programs.bash.interactiveShellInit = "cd /etc/nixos/";
+
   environment.systemPackages = [
     pkgs.xray
     user-links
+    pkgs.git
   ];
   services.xray = {
     enable = true;
+
+    package = pkgs.xray.overrideAttrs (
+      old:
+      let
+        version = "26.3.27";
+      in
+      {
+        pname = "xray";
+        inherit version;
+
+        src = pkgs.fetchFromGitHub {
+          owner = "XTLS";
+          repo = "Xray-core";
+          rev = "v${version}";
+          hash = "sha256-tSSoaIKHgLf9ry6p0Y+BM1Nx8X+40BDDfJJYkABUoEc=";
+        };
+
+        vendorHash = "sha256-kwvck6Eo/e6qgb1ENznhwZ/GPX75ssLUvR2u8Qm3UIM=";
+
+        patches = [ ];
+      }
+    );
+
     settingsFile = config.sops.templates."xray.json".path;
   };
 

@@ -17,6 +17,7 @@ in
   };
 
   services.nextcloud = {
+    package = pkgs.nextcloud35;
     enable = true;
     hostName = "localhost";
     database.createLocally = true;
@@ -24,8 +25,8 @@ in
     config = {
       # only specify dbtype if using postgresql db
       dbtype = "sqlite";
-      adminuser = "admin";
-      adminpassFile = config.sops.secrets.nextcloud_pass.path;
+      # adminuser = "admin";
+      # adminpassFile = config.sops.secrets.nextcloud_pass.path;
     };
     settings.trusted_proxies = [ "127.0.0.1" ];
   };

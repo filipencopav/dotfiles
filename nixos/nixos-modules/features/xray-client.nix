@@ -72,7 +72,7 @@ in
             server_name._secret = config.sops.secrets."xray_vless_domain".path;
             utls = {
               enabled = true;
-              fingerprint = "chrome";
+              fingerprint = "firefox";
             };
             reality = {
               enabled = true;
@@ -122,18 +122,14 @@ in
           tag = "geoip-ru";
           format = "binary";
           url = "https://github.com/SagerNet/sing-geoip/raw/rule-set/geoip-ru.srs";
-          download_detour = "proxy";
-          # Use this when sing-box version gets to 1.14
-          # http_client.dial.detour = "proxy";
+          http_client.detour = "proxy";
         }
         {
           type = "remote";
           tag = "geosite-ru";
           format = "binary";
           url = "https://github.com/SagerNet/sing-geosite/raw/rule-set/geosite-category-ru.srs";
-          download_detour = "proxy";
-          # Use this when sing-box version gets to 1.14
-          # http_client.dial.detour = "proxy";
+          http_client.detour = "proxy";
         }
       ];
       experimental.cache_file.enabled = true;
