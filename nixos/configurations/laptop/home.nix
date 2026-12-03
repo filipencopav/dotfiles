@@ -29,7 +29,6 @@ in
     sops.enable = true;
     telegram.enable = true;
 
-    cursor.enable = true;
     obs.enable = true;
 
     langs = {

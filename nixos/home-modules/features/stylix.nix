@@ -5,9 +5,6 @@
   ...
 }:
 {
-  imports = [
-    inputs.stylix.homeModules.stylix
-  ];
   home.packages = config.stylix.fonts.packages ++ [
     pkgs.noto-fonts-cjk-sans
     pkgs.noto-fonts-cjk-serif

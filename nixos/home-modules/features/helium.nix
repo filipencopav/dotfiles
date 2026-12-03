@@ -1,10 +1,10 @@
 {
   inputs,
-  pkgs,
+  system,
   ...
 }:
 {
   home.packages = [
-    inputs.helium.packages.${pkgs.system}.default
+    inputs.helium.packages.${system}.default
   ];
 }

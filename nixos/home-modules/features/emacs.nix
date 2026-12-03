@@ -14,8 +14,12 @@ let
     }
   );
   emacs = (pkgs.emacsPackagesFor emacsPkg).emacsWithPackages (epkgs: [
+    epkgs.pretty-sha-path
+    epkgs.tree-sitter-langs
     (epkgs.treesit-grammars.with-grammars (
       p: with p; [
+        tree-sitter-php
+        tree-sitter-bash
         tree-sitter-astro
         tree-sitter-go
         tree-sitter-nix

@@ -1,9 +1,9 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -15,7 +15,7 @@
     niri.url = "github:epireyn/niri-flake";
 
     stylix = {
-      url = "github:danth/stylix";
+      url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -32,11 +32,6 @@
     secrets-folder = {
       url = "path:./secrets";
       flake = false;
-    };
-
-    code-cursor-nix = {
-      url = "github:jacopone/code-cursor-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     disko = {
@@ -63,8 +58,12 @@
       util = import ./util inputs;
     in
     {
-      nixosConfigurations.laptop = util.mk-system "x86_64-linux" ./configurations/laptop/configuration.nix;
-      homeConfigurations."pavel@laptop" = util.mk-home "x86_64-linux" ./configurations/laptop/home.nix;
+      nixosConfigurations.laptop = util.mk-home-system {
+        system = "x86_64-linux";
+        nixos-config = ./configurations/laptop/configuration.nix;
+        home-config = ./configurations/laptop/home.nix;
+        user = "pavel";
+      };
 
       nixosConfigurations.desktop = util.mk-system "x86_64-linux" ./configurations/desktop/configuration.nix;
       homeConfigurations."pavel@desktop" = util.mk-home "x86_64-linux" ./configurations/desktop/home.nix;

@@ -1,23 +1,27 @@
-inputs @ { nixpkgs, home-manager, ... }:
+inputs@{ nixpkgs, home-manager, ... }:
 let
   outputs = inputs.self.outputs;
   util = import ./default.nix inputs;
   lib = nixpkgs.lib;
 
+  assoc-in =
+    set: where: val:
+    (lib.attrsets.updateManyAttrsByPath [
+      {
+        path = where;
+        update = _: val;
+      }
+    ] set);
 
-  assoc-in = set: where: val: (
-    lib.attrsets.updateManyAttrsByPath
-      [{path = where; update = _: val;}]
-      set);
-
-  get-module-name = module-path: (
-    builtins.unsafeDiscardStringContext
-      (builtins.head
-        (builtins.split "\\." (baseNameOf module-path))));
+  get-module-name =
+    module-path:
+    (builtins.unsafeDiscardStringContext (
+      builtins.head (builtins.split "\\." (baseNameOf module-path))
+    ));
 
   get-files-in =
-    dir-path: (map (filename: "${dir-path}/${filename}")
-      (builtins.attrNames (builtins.readDir dir-path)));
+    dir-path:
+    (map (filename: "${dir-path}/${filename}") (builtins.attrNames (builtins.readDir dir-path)));
 
   # `wrap-modules` imports all modules from `paths` and executes an arbitrary
   # function `wrapper` for each module config, having its inputs be the module name + the
@@ -26,14 +30,18 @@ let
   # `paths` = list of path
   # `wrapper` = function { module, moduleName, ... } -> moduleAttributeSet
   wrap-modules =
-    paths: wrapper: let
-    in (
-      map (module-path: module-args: (
-        wrapper {
-          moduleName = get-module-name module-path;
-          module = (import module-path) module-args;
-        }))
-        paths);
+    paths: wrapper:
+    let
+    in
+    (map (
+      module-path:
+      # this here, the useless pkgs declaration, is a hack because home manager's module loader depends on builtins.functionArgs to decide whether to pass pkgs or not
+      { pkgs, ... }@module-args:
+      (wrapper {
+        moduleName = get-module-name module-path;
+        module = (import module-path) module-args;
+      })
+    ) paths);
 
   # `wrap-modules-in-directory` imports all modules in `dir` and executes an arbitrary
   # function `wrapper` for each module config, having its inputs be the module name + the
@@ -41,8 +49,7 @@ let
   #
   # `dir` = path
   # `wrapper` = function { module, moduleName, ... } -> moduleAttributeSet
-  wrap-modules-in-directory =
-    dir: wrap-modules (get-files-in dir);
+  wrap-modules-in-directory = dir: wrap-modules (get-files-in dir);
 
   # `gen-modules` imports all modules from `paths` and ensures they have the module options,
   # config and imports properly set up. If the module has a `config` attribute, uses that and
@@ -77,62 +84,118 @@ let
   #   }
   # ```
   gen-modules =
-    config: prefix: paths: (
-      wrap-modules paths (
-        { moduleName,
-          module ? {},
-          ...
-        }: let
-          cfg     = module.config  or (removeAttrs module ["options" "imports"]);
-          options = module.options or {};
-          imports = module.imports or [];
-          enable-attr-path =  prefix ++ [moduleName "enable"];
-        in {
-          config =
-            lib.mkIf (lib.attrsets.attrByPath enable-attr-path false config)
-              cfg;
-          options =
-            (assoc-in options enable-attr-path
-              (lib.mkEnableOption "Enables ${moduleName} feature"));
-          imports = imports;
-        }));
+    config: prefix: paths:
+    (wrap-modules paths (
+      {
+        moduleName,
+        module ? { },
+        ...
+      }:
+      let
+        cfg =
+          module.config or (removeAttrs module [
+            "options"
+            "imports"
+          ]);
+        options = module.options or { };
+        imports = module.imports or [ ];
+        enable-attr-path = prefix ++ [
+          moduleName
+          "enable"
+        ];
+      in
+      {
+        config = lib.mkIf (lib.attrsets.attrByPath enable-attr-path false config) cfg;
+        options = (assoc-in options enable-attr-path (lib.mkEnableOption "Enables ${moduleName} feature"));
+        imports = imports;
+      }
+    ));
 
-  gen-modules-in-dir = config: prefix: dir: gen-modules config prefix (get-files-in dir);
+  gen-modules-in-dir =
+    config: prefix: dir:
+    gen-modules config prefix (get-files-in dir);
 
   overlay-module = {
-    nixpkgs.overlays = import ./../overlays {inherit inputs;};
+    nixpkgs.overlays = import ./../overlays { inherit inputs; };
   };
-in {
-  inherit get-module-name get-files-in gen-modules gen-modules-in-dir wrap-modules-in-directory;
+in
+{
+  inherit
+    get-module-name
+    get-files-in
+    gen-modules
+    gen-modules-in-dir
+    wrap-modules-in-directory
+    ;
 
   wrap-nixgl-if =
-    is-enabled: config: value: (
-      if is-enabled
-      then config.lib.nixGL.wrap value
-      else value);
+    is-enabled: config: value:
+    (if is-enabled then config.lib.nixGL.wrap value else value);
 
-  mk-system = system: config: let
-  in nixpkgs.lib.nixosSystem {
-    specialArgs = { inherit inputs outputs util; };
-    modules = [
-      config
-      outputs.nixosModules.default
-      overlay-module
-    ];
-  };
-
-  mk-home = system: config: let
-    pkgs = import nixpkgs {
+  mk-home-system =
+    {
+      system,
+      nixos-config,
+      user,
+      home-config,
+    }:
+    nixpkgs.lib.nixosSystem {
       inherit system;
-      config.allowUnfree = true;
+      specialArgs = { inherit inputs outputs util; };
+      modules = [
+        nixos-config
+        outputs.nixosModules.default
+        overlay-module
+        home-manager.nixosModules.default
+        {
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            extraSpecialArgs = { inherit inputs system util; };
+            sharedModules = [
+              outputs.home-modules.default
+            ];
+            users."${user}" = home-config;
+          };
+        }
+      ];
     };
-  in home-manager.lib.homeManagerConfiguration {
-    inherit pkgs;
-    extraSpecialArgs = { inherit inputs system pkgs util; };
-    modules = [
-      config
-      outputs.home-modules.default
-      overlay-module
-    ];
-  };
+
+  mk-system =
+    system: config:
+    let
+    in
+    nixpkgs.lib.nixosSystem {
+      specialArgs = { inherit inputs outputs util; };
+      modules = [
+        config
+        outputs.nixosModules.default
+        overlay-module
+      ];
+    };
+
+  mk-home =
+    system: config:
+    let
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+    in
+    home-manager.lib.homeManagerConfiguration {
+      inherit pkgs;
+      extraSpecialArgs = {
+        inherit
+          inputs
+          system
+          pkgs
+          util
+          ;
+      };
+      modules = [
+        config
+        outputs.home-modules.default
+        overlay-module
+      ];
+    };
 }
