@@ -669,10 +669,13 @@ Hooks.
 
 *** Markdown
 #+begin_src emacs-lisp
-  (require 'markdown-ts-mode)
-  (eval-after-load 'markdown-ts-mode
-    '(progn
-       (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode))))
+  (autoload 'markdown-ts-mode "markdown-ts-mode" nil t)
+
+  (dolist (re '("\\.md\\'" "\\.mdx\\'" "\\.markdown\\'"))
+    (add-to-list 'auto-mode-alist (cons re 'markdown-ts-mode)))
+
+  (with-eval-after-load 'markdown-ts-mode
+    (require 'markdown-ts-mode-x))
 #+end_src
 
 *** Go
