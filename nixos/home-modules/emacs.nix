@@ -36,12 +36,12 @@ let
       ]
     ))
   ]);
-  jdk = config.my.features.langs.java.jdk;
-  langs = config.my.features.langs;
+  jdk = config.my.langs.java.jdk;
+  langs = config.my.langs;
 in
 {
   options = {
-    my.features.emacs.defaultEditor = lib.mkOption {
+    my.emacs.defaultEditor = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = ''
@@ -55,7 +55,7 @@ in
     enable = true;
     package = emacs;
     client.enable = true;
-    defaultEditor = config.my.features.emacs.defaultEditor;
+    defaultEditor = config.my.emacs.defaultEditor;
   };
 
   programs.emacs = {
@@ -66,7 +66,7 @@ in
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
-    enableBashIntegration = config.my.features.bash.enable;
+    enableBashIntegration = config.my.bash.enable;
   };
 
   home.packages = [

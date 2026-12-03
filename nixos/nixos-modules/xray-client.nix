@@ -8,7 +8,7 @@ let
   sing-interface-name = "sing-tun";
 in
 {
-  my-nixos.features.sops.enable = true;
+  my-nixos.sops.enable = true;
 
   networking.firewall = {
     checkReversePath = false;

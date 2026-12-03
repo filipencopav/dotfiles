@@ -1,4 +1,4 @@
-{pkgs, config, ...}:
+{ pkgs, config, ... }:
 let
   pkg = pkgs.passage;
 in
@@ -12,5 +12,5 @@ in
     PASSAGE_IDENTITIES_FILE = config.sops.age.keyFile;
   };
 
-  my.features.passfuzzel.enable = true;
+  my.passfuzzel.enable = true;
 }

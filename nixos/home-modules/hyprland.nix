@@ -1,8 +1,15 @@
-{ config, pkgs, util, lib, ... }:
+{
+  config,
+  pkgs,
+  util,
+  lib,
+  ...
+}:
 let
   colors = config.colorScheme.palette;
-  wrap-nixgl = util.wrap-nixgl-if config.my.features.nixgl.enable config;
-in {
+  wrap-nixgl = util.wrap-nixgl-if config.my.nixgl.enable config;
+in
+{
   wayland.windowManager.hyprland = {
     enable = false;
     package = wrap-nixgl pkgs.hyprland;
@@ -104,28 +111,44 @@ in {
         "$mod, mouse:273, resizewindow"
       ];
 
-      bind = let workspaces = (map (toString) [ 1 2 3 4 5 6 7 8 9 ]);
-      in [
-        ", Print, exec, grimblast copy area"
-        "$mod, Return, exec, kitty"
-        "$mod SHIFT, E, exec, emacsclient -c"
-        "$mod SHIFT, C, killactive"
-        "$mod SHIFT, F, fullscreen, 0"
-        "$mod SHIFT, Space, fullscreen, 1"
-        "$mod, Q, togglefloating"
-        "$mod, Tab, cyclenext"
-        "$mod, F, layoutmsg, cyclenext"
-        "$mod, F, alterzorder, top"
-        "$mod, D, layoutmsg, swapwithmaster"
+      bind =
+        let
+          workspaces = (
+            map (toString) [
+              1
+              2
+              3
+              4
+              5
+              6
+              7
+              8
+              9
+            ]
+          );
+        in
+        [
+          ", Print, exec, grimblast copy area"
+          "$mod, Return, exec, kitty"
+          "$mod SHIFT, E, exec, emacsclient -c"
+          "$mod SHIFT, C, killactive"
+          "$mod SHIFT, F, fullscreen, 0"
+          "$mod SHIFT, Space, fullscreen, 1"
+          "$mod, Q, togglefloating"
+          "$mod, Tab, cyclenext"
+          "$mod, F, layoutmsg, cyclenext"
+          "$mod, F, alterzorder, top"
+          "$mod, D, layoutmsg, swapwithmaster"
 
-        # snapping to different parts of screen
-        "$mod SHIFT, L, moveactive, exact 50% 0"
-        "$mod SHIFT, L, resizeactive, exact 50% 100%"
-        "$mod SHIFT, J, moveactive, exact 0 0"
-        "$mod SHIFT, J, resizeactive, exact 50% 100%"
-        "$mod SHIFT, I, fullscreen, 1"
+          # snapping to different parts of screen
+          "$mod SHIFT, L, moveactive, exact 50% 0"
+          "$mod SHIFT, L, resizeactive, exact 50% 100%"
+          "$mod SHIFT, J, moveactive, exact 0 0"
+          "$mod SHIFT, J, resizeactive, exact 50% 100%"
+          "$mod SHIFT, I, fullscreen, 1"
 
-      ] ++ (map (number: "$mod, ${number}, workspace, ${number}") workspaces)
+        ]
+        ++ (map (number: "$mod, ${number}, workspace, ${number}") workspaces)
         ++ (map (number: "$mod_SHIFT, ${number}, movetoworkspacesilent, ${number}") workspaces)
 
       ;
@@ -153,7 +176,6 @@ in {
         "$mod, O, moveactive, -5% 0"
         "$mod, U, moveactive,  5% 0"
 
-
         # "$mod, J I, moveactive, -15 -15"
         # "$mod, J K, moveactive, -15 15"
         # "$mod, L I, moveactive, 15 -15"
@@ -165,12 +187,15 @@ in {
         "wpaperd"
       ];
       exec = [
-        (with config.gtk; (lib.mkIf enable
-          # TODO: make a package to auto convert XCursor themes to hyprcursor format.
-          # Hypr team had absolutely no reason to invent a new format. https://xkcd.com/927/
-          "hyprctl setcursor ${cursorTheme.name} ${toString cursorTheme.size}"))
+        (
+          with config.gtk;
+          (lib.mkIf enable
+            # TODO: make a package to auto convert XCursor themes to hyprcursor format.
+            # Hypr team had absolutely no reason to invent a new format. https://xkcd.com/927/
+            "hyprctl setcursor ${cursorTheme.name} ${toString cursorTheme.size}"
+          )
+        )
       ];
-
 
       # ANIMATIONS
       bezier = [

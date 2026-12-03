@@ -1,7 +1,14 @@
-{ config, pkgs, util, lib, ... }:
+{
+  config,
+  pkgs,
+  util,
+  lib,
+  ...
+}:
 let
-  wrap-nixgl = util.wrap-nixgl-if config.my.features.nixgl.enable config;
-in {
+  wrap-nixgl = util.wrap-nixgl-if config.my.nixgl.enable config;
+in
+{
   stylix.targets.kitty.enable = true;
   programs.kitty = {
     enable = true;

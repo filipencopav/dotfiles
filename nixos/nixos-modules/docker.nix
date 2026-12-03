@@ -1,21 +1,23 @@
 { lib, config, ... }:
 let
-  cfg = config.my-nixos.features.docker;
-in {
+  cfg = config.my-nixos.docker;
+in
+{
   options = {
-    my-nixos.features.docker = {
+    my-nixos.docker = {
       rootless = lib.mkOption {
         default = false;
         example = true;
-        description = ''Whether to enable rootless mode for docker.
-          Also sets the socket variable $DOCKER_HOST to its appropriate value
+        description = ''
+          Whether to enable rootless mode for docker.
+                    Also sets the socket variable $DOCKER_HOST to its appropriate value
         '';
         type = lib.types.bool;
       };
       enable-user-systemd-socket = lib.mkOption {
         default = false;
         example = true;
-        description = ''Whether to enable user systemd socket for docker.'';
+        description = "Whether to enable user systemd socket for docker.";
         type = lib.types.bool;
       };
     };
@@ -31,7 +33,7 @@ in {
       userland-proxy = false;
     };
     autoPrune.enable = true;
-    
+
     rootless = {
       enable = cfg.rootless;
       setSocketVariable = true;
@@ -41,6 +43,5 @@ in {
       };
     };
   };
-  systemd.user.sockets.docker.wantedBy =
-    lib.mkIf cfg.enable-user-systemd-socket [ "default.target" ];
+  systemd.user.sockets.docker.wantedBy = lib.mkIf cfg.enable-user-systemd-socket [ "default.target" ];
 }

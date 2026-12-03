@@ -70,8 +70,12 @@
 
       nixosConfigurations.xray = util.mk-system "x86_64-linux" ./configurations/xray/configuration.nix;
 
-      nixosModules.default = ./nixos-modules;
-      home-modules.default = ./home-modules;
+      nixosModules.default = { config, ... }: {
+        imports = util.gen-modules-in-dir config [ "my-nixos" ] ./nixos-modules;
+      };
+      home-modules.default = { config, ... }: {
+        imports = util.gen-modules-in-dir config [ "my" ] ./home-modules;
+      };
 
       devShells = forAllSystems (
         system:

@@ -9,7 +9,7 @@ let
   homedir = "/home/${user}";
 in
 {
-  my.features = {
+  my = {
     # programs
     niri.enable = true;
     niri.show-battery = true;

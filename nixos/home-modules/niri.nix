@@ -7,7 +7,7 @@
 }:
 let
   colors = config.lib.stylix.colors;
-  cfg = config.my.features;
+  cfg = config.my;
 in
 {
   imports = [
@@ -15,7 +15,7 @@ in
   ];
 
   options = {
-    my.features.niri.show-battery = lib.mkOption {
+    my.niri.show-battery = lib.mkOption {
       type = lib.types.bool;
       description = "Whether to display battery charge in status bar";
       default = false;
@@ -95,8 +95,8 @@ in
     };
   };
 
-  my.features.waybar.enable = true;
-  my.features.waybar.show-battery = cfg.niri.show-battery;
+  my.waybar.enable = true;
+  my.waybar.show-battery = cfg.niri.show-battery;
 
   # TODO: window rules for borderless when single on workspace. how would that work? anyway
   programs.niri = {
