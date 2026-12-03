@@ -31,8 +31,8 @@
       };
 
       emoji = {
-        package = twemoji-color-font;
-        name = "Twitter Color Emoji";
+        package = noto-fonts-color-emoji;
+        name = "Noto Color Emoji";
       };
 
       sizes = {
