@@ -107,6 +107,10 @@ in
           action = "bypass";
         }
         {
+          port = 22;
+          outbound = "direct";
+        }
+        {
           type = "logical";
           mode = "or";
           rules = [
