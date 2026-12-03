@@ -557,13 +557,6 @@ Hooks.
     (electric-pair-local-mode)))
 #+end_src
 
-** Tree sitter syntax highlighting
-#+begin_src emacs-lisp
-  (add-to-list
-   'treesit-extra-load-path
-   (expand-file-name "tree-sitter" user-emacs-directory))
-#+end_src
-
 ** Eglot
 #+begin_src emacs-lisp
   (leaf eglot
@@ -675,7 +668,8 @@ Hooks.
     (add-to-list 'auto-mode-alist (cons re 'markdown-ts-mode)))
 
   (with-eval-after-load 'markdown-ts-mode
-    (require 'markdown-ts-mode-x))
+    (require 'markdown-ts-mode-x)
+    (setq markdown-ts-fontify-code-blocks-natively nil))
 #+end_src
 
 *** Go
@@ -732,6 +726,14 @@ Hooks.
                      :cwd dape-cwd-fn
                      :program dape-cwd-fn)))
     )
+#+end_src
+
+*** PHP
+#+begin_src emacs-lisp
+  (leaf php-ts-mode
+    :elpaca nil
+    :after (eglot)
+    :config)
 #+end_src
 
 *** Nix
@@ -957,10 +959,7 @@ CIDER. Notice how clojure is different from all the other languages? Yes, it doe
     (setq web-mode-code-indent-offset    2)
     (setq web-mode-enable-current-element-highlight t)
 
-    (add-to-list 'auto-mode-alist '("\\.php\\'" . web-mode))
     (add-to-list 'auto-mode-alist '("\\.html?\\'" . web-mode))
-    (add-to-list 'auto-mode-alist '("\\.scss\\'" . web-mode))
-    (add-to-list 'auto-mode-alist '("\\.css\\'" . web-mode))
 
     (defun p/web-mode-hooks ()
       "Hooks for Web mode."
