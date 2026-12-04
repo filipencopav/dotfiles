@@ -28,6 +28,7 @@ in
     firefox.enable = true;
     sops.enable = true;
     telegram.enable = true;
+    opencode.enable = true;
 
     obs.enable = true;
 
