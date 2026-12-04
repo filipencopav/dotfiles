@@ -24,6 +24,7 @@ let
         tree-sitter-go
         tree-sitter-nix
         tree-sitter-java
+        tree-sitter-javascript
         tree-sitter-typescript
         tree-sitter-tsx
         tree-sitter-vue
