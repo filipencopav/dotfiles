@@ -1,5 +1,7 @@
 /devel/work
 /devel/nixpkgs
+/devel/quicklisp/dists/
+/devel/quicklisp/tmp/
 /devel/**/.git
 /devel/**/node_modules
 /devel/**/.cache
