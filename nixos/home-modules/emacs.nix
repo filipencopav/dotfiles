@@ -34,6 +34,16 @@ let
         tree-sitter-yaml
         tree-sitter-proto
         tree-sitter-typst
+        tree-sitter-markdown-inline
+        tree-sitter-markdown
+        tree-sitter-rust
+        tree-sitter-lua
+        tree-sitter-c
+        tree-sitter-json
+        tree-sitter-python
+        tree-sitter-ruby
+        tree-sitter-toml
+        tree-sitter-css
       ]
     ))
   ]);
