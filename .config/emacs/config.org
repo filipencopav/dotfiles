@@ -732,8 +732,13 @@ Hooks.
 #+begin_src emacs-lisp
   (leaf php-ts-mode
     :elpaca nil
-    :after (eglot)
-    :config)
+    :after (eglot t)
+    :config
+    (defun p/php-mode-hook ()
+      (setq-local delete-trailing-whitespace nil)
+      (setq-local whitespace-style (remove 'trailing whitespace-style)))
+    (add-hook 'php-ts-mode-hook 'p/php-mode-hook)
+    )
 #+end_src
 
 *** Nix
