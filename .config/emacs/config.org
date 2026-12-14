@@ -336,7 +336,8 @@ Adaptive wrap for pretty wrapping.
   (leaf combobulate
     :elpaca nil
     :after (go-ts-mode elpaca-combobulate)
-    :hook ((go-ts-mode-hook) . combobulate-mode))
+    ;; :hook ((go-ts-mode-hook) . combobulate-mode)
+    )
 #+end_src
 
 ** Orderless completion
@@ -385,6 +386,15 @@ Automatically sync buffer context with what changed on disk.
 - Configure org capture templates.
 - Bind =C-z c c= to =org-capture=.
 #+begin_src emacs-lisp
+  (defvar *p/org-documents-dir*
+    (thread-first
+      "org/"
+      (expand-file-name (getenv "XDG_DOCUMENTS_DIR"))
+      (file-truename)))
+
+  (defun p/path-in-org-dir (path)
+    (expand-file-name path *p/org-documents-dir*))
+
   (leaf org
     :elpaca nil
     :custom
@@ -404,28 +414,24 @@ Automatically sync buffer context with what changed on disk.
       org-startup-truncated)
      . nil)
     (org-src-window-setup . 'current-window)
-    (org-agenda-files . `(,@(file-expand-wildcards
-                             (expand-file-name
-                              "org/agenda/*.org"
-                              ,*emacs-config-location*))))
+    (org-agenda-files . `(,@(file-expand-wildcards (p/path-in-org-dir "agenda/*.org"))))
     (org-capture-templates
      .
      `(("f" "Fleeting note" plain
-        (file ,(expand-file-name "org/agenda/notes.org" *emacs-config-location*))
+        (file ,(p/path-in-org-dir "agenda/notes.org"))
         "%i\n%?" :empty-lines-before 1)
 
        ("t" "Org agenda TODO entry" entry
-        (file ,(expand-file-name "org/agenda/agenda.org" *emacs-config-location*))
+        (file ,(p/path-in-org-dir "agenda/agenda.org"))
         "* TODO %?\n" :empty-lines-before 1)
 
-       ("k" "Organizational TODO entry" entry
-        (file ,(expand-file-name "org/agenda/komm.org" *emacs-config-location*))
+       ("k" "Work TODO entry" entry
+        (file ,(p/path-in-org-dir "agenda/work.org"))
         "* TODO %?\n" :empty-lines-before 1)
 
        ("p" "New priority" entry
-        (file ,(expand-file-name
-                "org/agenda/priorities.org"
-                ,*emacs-config-location*))
+        (file ,(p/path-in-org-dir
+                "agenda/priorities.org"))
         "* TODO %?\n" :empty-lines-before 0)))
     :bind
     :config
@@ -733,11 +739,21 @@ Hooks.
   (leaf php-ts-mode
     :elpaca nil
     :after (eglot t)
+    :hook
+    (php-ts-mode-hook . subword-mode)
     :config
     (defun p/php-mode-hook ()
-      (setq-local delete-trailing-whitespace nil)
-      (setq-local whitespace-style (remove 'trailing whitespace-style)))
+      (setq-local delete-trailing-whitespace nil))
     (add-hook 'php-ts-mode-hook 'p/php-mode-hook)
+
+    (defun project-find-composer-json (dir)
+      (when-let ((root (locate-dominating-file dir "composer.json")))
+        (cons 'composer-json root)))
+    (cl-defmethod project-root ((project (head composer-json)))
+      (cdr project))
+    (add-hook 'project-find-functions #'project-find-composer-json)
+
+    (add-to-list 'eglot-server-programs '((php-ts-mode) "phpantom_lsp"))
     )
 #+end_src
 
